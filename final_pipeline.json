@@ -1,0 +1,67 @@
+{
+  "name": "Pipeline C",
+  "description": "A + watershed ayırma (E42)",
+  "selection_rule": "min validation MAE; ties -> RMSE -> mean time -> complexity",
+  "validation": {
+    "MAE": 1.0,
+    "RMSE": 1.342,
+    "mean_time_s": 0.0721
+  },
+  "stage_order": [
+    "intensity",
+    "filter",
+    "segment",
+    "morph",
+    "split",
+    "min_area",
+    "CCL count"
+  ],
+  "pipeline": {
+    "intensity": {
+      "method": "he"
+    },
+    "filter": {
+      "method": "gaussian",
+      "ksize": 15
+    },
+    "segment": {
+      "method": "otsu"
+    },
+    "morph": {
+      "ops": [
+        [
+          "close",
+          9
+        ]
+      ],
+      "fill_holes": false
+    },
+    "split": {
+      "method": "watershed",
+      "marker": "peaks",
+      "min_distance": 20
+    },
+    "min_area": 300
+  },
+  "baseline": {
+    "intensity": {
+      "method": "none"
+    },
+    "filter": {
+      "method": "none"
+    },
+    "segment": {
+      "method": "otsu"
+    },
+    "morph": {
+      "ops": [],
+      "fill_holes": false
+    },
+    "split": {
+      "method": "none"
+    },
+    "min_area": 50
+  },
+  "seed": 11029,
+  "locked_at_utc": "2026-11-15T22:23:09+00:00"
+}

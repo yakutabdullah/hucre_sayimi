@@ -7,3 +7,5 @@ figures/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+report/*.docx
+report/*.pdf

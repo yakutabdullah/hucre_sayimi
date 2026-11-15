@@ -50,6 +50,7 @@ Jupyter: `main.ipynb` hücrelerini yukarıdan aşağıya çalıştırın. Komut 
 | 4 | `python run_all.py lock` | `test_predictions_locked.csv` (**referans okunmaz**) |
 | – | `git commit` (ayrı kilit commit'i) | |
 | 5 | `python run_all.py evaluate` | `test_results.csv`, `test_summary.csv`, `temporal_analysis.csv`, `validation_vs_test.csv`, `figures_public/fig5_temporal_counts.png` |
+| 5b | `python -m src.error_analysis` | `error_analysis.csv` |
 | 6 | `python run_all.py figures` | `figures_public/*.png`, `figures/*.png` |
 
 `final_pipeline.json` ve `test_predictions_locked.csv` mevcutsa yeniden
@@ -81,6 +82,8 @@ nesne ayırma → minimum alan filtresi → bağlı bileşen sayımı.
 | `src/lock_test.py` | kilitli test tahminleri |
 | `src/evaluate_test.py` | test metrikleri ve zamansal analiz |
 | `src/figures.py` | rapor şekilleri |
+| `src/error_analysis.py` | kilit sonrası hata ayrıştırması (kaçırılan/birleşik/fazla) |
+| `report/make_report.py` | teknik rapor taslağını (DOCX) sonuçlardan üretir |
 | `selected_frames.csv` | seçilen kareler, gruplar, seed |
 | `experiments.csv` | 47 deneyin yöntem/parametre/MAE/RMSE/Bias/süre tablosu |
 | `validation_results.csv` | aday pipeline doğrulama sonuçları |
@@ -88,6 +91,7 @@ nesne ayırma → minimum alan filtresi → bağlı bileşen sayımı.
 | `test_predictions_locked.csv` | test referansları okunmadan kaydedilen tahminler |
 | `test_results.csv` | kare bazında gerçek/tahmin/hata |
 | `test_summary.csv` | MAE, RMSE, Bias, Exact-count Accuracy, süre |
+| `error_analysis.csv` | TRA işaretçisi bazında hata bileşenleri |
 | `temporal_analysis.csv` | test bloklarında ardışık sayım değişimleri |
 | `dataset_stats.csv` | veri seti yoğunluk istatistikleri |
 | `figures_public/` | veri setini içermeyen grafikler |

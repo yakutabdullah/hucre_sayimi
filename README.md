@@ -98,4 +98,4 @@ nesne ayırma → minimum alan filtresi → bağlı bileşen sayımı.
 
 Metrikler: MAE, RMSE, Bias (ortalama işaretli hata, tahmin − gerçek),
 Exact-count Accuracy (tam doğru sayım oranı), görüntü başına ortalama süre
-(tek iş parçacığı, 3 tekrarın medyanı).
+(tek iş parçacığı, 3 tekrarın medyanı). Yeniden çalıştırıldığında sayımlar ve hatalar birebir aynı çıkar; yalnızca süre ölçümleri makineye göre değişir.

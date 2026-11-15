@@ -1,0 +1,9 @@
+# Veri seti GitHub'a yüklenmez (Bölüm 18.5)
+data/
+*.zip
+*.tif
+# Veri seti görüntüleri içeren şekiller yalnızca raporda kullanılır
+figures/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

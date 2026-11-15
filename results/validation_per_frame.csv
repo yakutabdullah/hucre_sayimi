@@ -1,0 +1,26 @@
+Pipeline,frame,ref,pred
+Pipeline A,26,24,22
+Pipeline A,35,24,22
+Pipeline A,46,24,22
+Pipeline A,52,21,22
+Pipeline A,82,20,22
+Pipeline B,26,24,23
+Pipeline B,35,24,22
+Pipeline B,46,24,22
+Pipeline B,52,21,22
+Pipeline B,82,20,22
+Pipeline C,26,24,24
+Pipeline C,35,24,26
+Pipeline C,46,24,24
+Pipeline C,52,21,22
+Pipeline C,82,20,22
+Pipeline D,26,24,20
+Pipeline D,35,24,20
+Pipeline D,46,24,21
+Pipeline D,52,21,21
+Pipeline D,82,20,20
+Baseline,26,24,23
+Baseline,35,24,25
+Baseline,46,24,22
+Baseline,52,21,19
+Baseline,82,20,23

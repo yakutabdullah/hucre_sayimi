@@ -83,7 +83,7 @@ def plot_temporal(df):
     np.atleast_1d(axes)[0].set_ylabel("Hücre sayısı")
     np.atleast_1d(axes)[0].legend(fontsize=8)
     fig.suptitle("Şekil 5. Üç test bloğunda gerçek ve tahmin edilen hücre sayılarının zamansal değişimi")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_PUBLIC_DIR / "fig5_temporal_counts.png", dpi=150)
     plt.close(fig)
 

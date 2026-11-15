@@ -72,7 +72,7 @@ def fig_dataset_overview():
         ax.set_title(f"Sequence {seq}: gri seviye histogramı (log ölçek)")
         ax.set_xlabel("Yoğunluk")
         ax.legend(fontsize=7)
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_PUBLIC_DIR / "fig_dataset_histograms.png", dpi=150)
     plt.close(fig)
     return stats
@@ -104,7 +104,7 @@ def fig1_flowchart(final):
         if i < len(steps) - 1:
             ax.annotate("", xy=(0.5, y - 0.12), xytext=(0.5, y), arrowprops=dict(arrowstyle="->", lw=1.5))
     ax.set_title(f"Şekil 1. Nihai pipeline ({final['name']})", fontsize=10)
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_PUBLIC_DIR / "fig1_flowchart.png", dpi=150)
     plt.close(fig)
 
@@ -129,7 +129,7 @@ def fig2_intensity(dev_row):
         axes[1, j].set_xlim(0, 255)
         axes[1, j].tick_params(labelsize=6)
     fig.suptitle(f"Şekil 2. Yoğunluk dönüşümleri ve histogramları ({dev_row.filename}, kırpılmış; ham görüntü gösterimi γ uygulanmadan)")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "fig2_intensity_transforms.png", dpi=130)
     plt.close(fig)
 
@@ -151,7 +151,7 @@ def fig_filters(dev_row, base_cfg):
         for a in axes[:, j]:
             a.axis("off")
     fig.suptitle("Filtre karşılaştırması: üst = filtre çıktısı, alt = aynı segmentasyon (yakın görünüm)")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "fig_filters.png", dpi=130)
     plt.close(fig)
 
@@ -183,7 +183,7 @@ def fig3_seg_morph(dev_row, best_cfg):
     for ax in axes.ravel():
         ax.axis("off")
     fig.suptitle(f"Şekil 3. Segmentasyon ve morfoloji karşılaştırması ({dev_row.filename}); yeşil=tespit, kırmızı nokta=GT")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "fig3_segmentation_morphology.png", dpi=120)
     plt.close(fig)
 
@@ -206,7 +206,7 @@ def fig4_stages(dev_row, final):
         ax.set_title(t, fontsize=10)
         ax.axis("off")
     fig.suptitle(f"Şekil 4. Nihai pipeline'ın aşama aşama çıktıları ({dev_row.filename})")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "fig4_pipeline_stages.png", dpi=110)
     plt.close(fig)
 
@@ -230,7 +230,7 @@ def fig_parameter_effects():
         ax.invert_yaxis()
         ax.legend(fontsize=7)
     fig.suptitle("Parametre/yöntem değişikliklerinin geliştirme kümesi MAE'sine etkisi (yeşil = grup kazananı)")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_PUBLIC_DIR / "fig_parameter_effects.png", dpi=130)
     plt.close(fig)
 
@@ -253,7 +253,7 @@ def fig_validation():
     axes[1].set_ylabel("Hücre sayısı")
     axes[1].set_title("Doğrulama kareleri: tahmin vs gerçek")
     axes[1].legend(fontsize=7)
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_PUBLIC_DIR / "fig_validation.png", dpi=130)
     plt.close(fig)
 
@@ -276,7 +276,7 @@ def fig6_examples(final):
                                  f"tahmin={c}, gerçek={int(r.ref_count)}", fontsize=9)
             axes[i, j].axis("off")
     fig.suptitle("Şekil 6. Başarılı, hatalı ve zorlayıcı test örnekleri (yeşil=tespit, kırmızı=GT işaretçisi)")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "fig6_examples.png", dpi=100)
     plt.close(fig)
 

@@ -148,10 +148,17 @@ nz20 = rob[(rob.tur == "noise") & (rob.seviye == 20)].iloc[0]
 orig = rob[rob.tur == "none"].iloc[0]
 un = pf[pf.group.isin(["unseen", "test"])]
 
+C = ROOT / "results" / "course"
+ab = pd.read_csv(C / "ablation_summary.csv")
+geo = pd.read_csv(C / "geometric_summary.csv")
+fx = pd.read_csv(C / "fix_check.csv")
+L0 = ab.iloc[0]
+
 story = []
 story += [Paragraph("Hücre Sayımı Pipeline'ının Kapsamlı ve Sağlam Değerlendirmesi", sty["title"]),
           Paragraph("Ek deney raporu · Fluo-N2DH-GOWT1 · seed 11029 · kilitli nihai pipeline "
-                    "(Pipeline C) değiştirilmeden değerlendirilmiştir", sty["sub"])]
+                    "(Pipeline C) değiştirilmeden değerlendirilmiştir · deneyler ders notlarıyla (Lect02, Lect03, Lect04) "
+                    "ilişkilendirilmiştir", sty["sub"])]
 
 # ---------------------------------------------------------------------------
 story.append(BOX(Paragraph(
@@ -165,7 +172,12 @@ story.append(BOX(Paragraph(
     f"iyidir; ancak bizim 1,4'lük sonucumuz biraz şanslıdır (tipik değer {n(rn.medyan)}, "
     f"%95 aralık {n(rn['p2.5'])}–{n(rn['p97.5'])}). Çapraz doğrulama, parametre seçme sürecinin "
     f"MAE ≈ {n(cvs.loc['Bloklu 5-kat', 'Test_MAE_cv_secilen_mean'])} düzeyinde genellediğini gösterdi. "
-    f"Gürültü, parlaklık ve kontrast değişimlerine dayanıklıdır; <b>bulanıklığa karşı ise çok kırılgandır</b>.",
+    f"Ders notlarındaki (Lect02–04) her yöntem 169 karede tek tek denendi: histogram eşitleme, büyük "
+    f"yumuşatma maskesi ve Otsu seçimleri çok görüntüde de doğrulandı; 4/8-komşuluk ve uzaklık ölçüsü "
+    f"(Öklid, D4, D8) sonucu anlamlı değiştirmedi. Yöntem gürültü, parlaklık ve kontrast değişimlerine "
+    f"dayanıklıdır; ama <b>bulanıklık ve çift doğrusal/çift kübik ara değerlemeli geometrik dönüşümler "
+    f"(Lect03) yöntemi bozar</b>, çünkü histogram eşitleme histogram şekline çok duyarlıdır (Lect02 s.39). "
+    f"Log dönüşümü bu sorunu gideren bir öneri olarak sunulmuştur.",
     sty["box"])))
 story.append(Spacer(1, 6))
 
@@ -469,7 +481,182 @@ story.append(IMG(ROOT / "figures_public" / "robust_fig5_robustness.png", 15.5))
 story.append(CAP("Şekil 6. Bozulma seviyesine göre MAE (üst) ve hücre düzeyi F1 (alt). Seviye 0 = orijinal görüntü."))
 
 # ---------------------------------------------------------------------------
-story.append(H1("4. Tartışma"))
+# ---------------------------------------------------------------------------
+# Ders notlarıyla ilişkili deneyler (Lect02 / Lect03 / Lect04)
+# ---------------------------------------------------------------------------
+
+
+def AB(sub):
+    return ab[ab.Degisiklik.str.startswith(sub)].iloc[0]
+
+
+def GE(kind, lvl, it):
+    return geo[(geo.tur == kind) & (geo.seviye == lvl) & (geo.Aradeger == it)].iloc[0]
+
+
+def FX(alt, t):
+    return fx[(fx["alt"] == alt) & (fx["T"] == t)].iloc[0]
+
+
+story.append(H1("4. Ders notlarıyla ilişkilendirilmiş deneyler"))
+story.append(P(
+    "Bu bölümde dersin üç notundaki (Lect02 Yoğunluk Dönüşümleri ve Kontrast Germe, Lect03 Geometrik "
+    "Dönüşümler, Lect04 Uzamsal Filtreleme: Yumuşatma ve Keskinleştirme) yöntemlerin her biri, çok görüntü "
+    "üzerinde ve aynı istatistik araçlarıyla sınanmıştır. Tablo 8, ders konularının deneylerde nerede "
+    "kullanıldığını gösterir (s. = slayt numarası)."))
+rows = [["Ders notu", "Konu (slayt)", "Bu çalışmada nerede?"],
+        ["Lect02", "Uzamsal alan işlemi g(x,y) = T[f(x,y)], yoğunluk dönüşüm fonksiyonu s = T(r) (s.3-5)",
+         "Pipeline'ın ilk aşaması; Tablo 9'daki bütün yoğunluk deneyleri"],
+        ["Lect02", "Kontrast germe: min–maks (s.16) ve sigmoid (s.6); parçalı doğrusal (s.17)",
+         "Tablo 9; sağlamlık testindeki kontrast çarpanı ve parlaklık kayması (Tablo 7)"],
+        ["Lect02", "Log s = c·log(1+r) (s.11), gamma s = c·r<super>γ</super> (s.13)", "Tablo 9, Tablo 11"],
+        ["Lect02", "Histogram eşitleme (s.29-38), \"HE her zaman iyi midir? Hayır\" (s.39), histogram eşleme (s.40), yerel histogram işleme (s.49)",
+         "Kilitli pipeline'ın HE adımı; Tablo 9; bulanıklık ve ara değerleme başarısızlığının açıklaması (4.3)"],
+        ["Lect02", "Eşikleme fonksiyonu (s.7)", "Sabit eşik T = 100 / 150 / 200 (Tablo 9)"],
+        ["Lect03", "4- ve 8-komşuluk, bitişiklik, bağlı bileşen (s.3-11)",
+         "Bağlı bileşen etiketleme (CCL) ve watershed taşması için 4/8-komşuluk karşılaştırması (Tablo 9)"],
+        ["Lect03", "Öklid, şehir-blok D4 ve satranç tahtası D8 uzaklığı (s.17)",
+         "Distance transform + watershed için üç uzaklık ölçüsü (Tablo 9)"],
+        ["Lect03", "En yakın komşu, çift doğrusal, çift kübik ara değerleme (s.20-39); döndürme, ölçekleme, öteleme, kayma (s.40-47)",
+         "Geometrik sağlamlık testi (Tablo 10, Şekil 8-9)"],
+        ["Lect04", "Doğrusal filtreleme, korelasyon/konvolüsyon (s.2-7); ortalama ve Gaussian maskeler (s.10)",
+         "Gaussian 5/9/15/25, kutu 15×15 (Tablo 9)"],
+        ["Lect04", "Sıra istatistiği (median) filtresi (s.14)", "Median 9×9 ve 15×15 (Tablo 9)"],
+        ["Lect04", "Laplace (4/8-komşu çekirdek, s.18-22), unsharp masking ve highboost (s.24-28), Sobel gradyanı (s.30-35)",
+         "Keskinleştirme deneyleri (Tablo 9)"]]
+story.append(TBL(rows, [1.5, 7.6, 7.5]))
+story.append(CAP("Tablo 8. Ders notları ile deneylerin eşleşmesi."))
+
+story.append(H2("4.1 Tasarım"))
+story.append(P(
+    "Ödevin \"tek seferde yalnızca bir parametre veya işlem değiştirilir\" ilkesine uygun olarak kilitli "
+    "pipeline referans alınmış ve her deneyde <b>yalnızca bir aşama</b> değiştirilmiştir (ablasyon). Ödevdeki "
+    "orijinal kontrollü deneyler yalnızca 10 geliştirme karesinde yapılmıştı; burada aynı soruların cevabı "
+    "<b>169 görülmemiş karenin tamamında</b>, blok bootstrap ile %95 güven aralığı ve kilitli pipeline'a göre "
+    "eşleştirilmiş Wilcoxon testiyle (10'luk blok ortalamaları) verilmiştir. Keskinleştirme filtreleri "
+    "gürültüyü de güçlendirdiği için, Lect04 s.37-38'deki \"uzamsal iyileştirme yöntemlerini birleştirme\" "
+    "örneğindeki gibi ardından Gaussian 15×15 uygulanmıştır. Bu deneyler kilitli yöntemi değiştirmek için "
+    "değil, seçimlerin çok görüntüde de doğru olup olmadığını görmek için yapılmıştır."))
+
+story.append(H2("4.2 Ders konusu bazında kontrollü karşılaştırma (169 kare)"))
+rows = [["Ders", "Değiştirilen aşama → yeni seçenek", "MAE [%95 GA]", "Bias", "F1", "Kilitliye göre fark", "Wilcoxon p (blok)"]]
+rows.append(["—", "<b>Kilitli nihai pipeline</b> (HE → Gaussian 15 → Otsu → kapama 9 → watershed → alan ≥ 300)",
+             f"<b>{n(L0.MAE)}</b> [{n(L0.MAE_GA_alt)}–{n(L0.MAE_GA_ust)}]", n(L0.Bias), n(L0.F1, 3), "—", "—"])
+for r in ab.iloc[1:].itertuples():
+    rows.append([r.Ders, r.Degisiklik, f"{n(r.MAE)} [{n(r.MAE_GA_alt)}–{n(r.MAE_GA_ust)}]", n(r.Bias),
+                 n(r.F1, 3), ("+" if r.Fark_kilitliye_gore > 0 else "") + n(r.Fark_kilitliye_gore),
+                 pv(r.Wilcoxon_blok_p)])
+story.append(TBL(rows, [1.3, 6.9, 2.6, 1.3, 1.1, 1.7, 1.7], hl_rows=(1,)))
+story.append(CAP(
+    "Tablo 9. Kilitli pipeline'da tek bir aşama değiştirildiğinde 169 görülmemiş karede sonuçlar. Pozitif fark: "
+    "değişiklik hatayı artırıyor. p ≥ 0,05: kilitli seçenekten anlamlı farkı yok."))
+story.append(IMG(ROOT / "figures_public" / "course_fig1_ablation.png", 14.5))
+story.append(CAP("Şekil 7. Tablo 9'un grafiği. Kesikli çizgi ve gri bant: kilitli pipeline'ın MAE'si ve %95 güven aralığı. "
+                 "40'ı aşan değerler sağ kenarda kesilmiştir."))
+story.append(P(
+    f"<b>Lect02 – yoğunluk dönüşümleri:</b> Bu veri setinde görüntüler çok karanlıktır (ortalama gri seviye ≈ 4, "
+    f"piksellerin yarıdan fazlası tam 0). Bu yüzden yoğunluk dönüşümü yapılmadığında veya basit kontrast germe "
+    f"kullanıldığında Otsu sönük hücreleri kaçırır (MAE ≈ {n(AB('Yoğunluk dönüşümü yok').MAE, 1)}, Bias negatif). "
+    f"Karanlık bölgeyi genişleten dönüşümler işe yarar: histogram eşitleme en iyisidir, log dönüşümü "
+    f"({n(AB('Log').MAE)}) ondan anlamlı olarak farklı değildir (p = {n(AB('Log').Wilcoxon_blok_p, 2)}), gamma γ = 0,5 "
+    f"ise yeterince genişletmez ({n(AB('Gamma γ = 0,5').MAE)}). Karanlık bölgeyi daha da sıkıştıran γ = 2 ve "
+    f"sigmoid ise hücrelerin çoğunu kaybettirir. Ders notundaki \"HE düşük kontrastlı görüntülerde yararlıdır\" "
+    f"(s.39) gözlemi burada sayısal olarak doğrulanmıştır. Yerel histogram işleme (CLAHE) beklenenden kötüdür "
+    f"({n(AB('Yerel histogram').MAE)}): 8×8'lik karolar arka plandaki gürültüyü de büyütür. Sabit eşikte T = 150 "
+    f"Otsu ile aynı başarıdadır (p = {n(AB('Sabit eşik T = 150').Wilcoxon_blok_p, 2)}); T = 100 çok düşük, "
+    f"T = 200 çok yüksektir. Bu, eşik seçiminin önemini ama Otsu'nun eşiği otomatik bulduğu için daha güvenli "
+    f"olduğunu gösterir."))
+story.append(P(
+    f"<b>Lect04 – uzamsal filtreler:</b> Filtre kullanılmazsa histogram eşitleme arka plandaki gürültüyü "
+    f"büyütür ve sonuç çöker (MAE {n(AB('Filtre yok').MAE, 1)}). Büyük bir yumuşatma maskesi şarttır: "
+    f"Gaussian 5×5 yetersiz ({n(AB('Gaussian 5×5').MAE, 1)}), 9×9 ve üstü yeterlidir. Kutu (ortalama) filtresi "
+    f"15×15 Gaussian 15×15 kadar iyidir ({n(AB('Ortalama').MAE)}, p = {n(AB('Ortalama').Wilcoxon_blok_p, 2)}); "
+    f"yani burada önemli olan çekirdeğin <i>türü</i> değil <i>boyutudur</i>. Median filtresi ise kötü sonuç verir "
+    f"(9×9: {n(AB('Median 9×9').MAE, 1)}): HE sonrası arka plan iki-üç gri seviyeli \"tuz-biber\" benzeri bir doku "
+    f"değil, geniş alanlı bir dokudur ve medyan bu alanları düzleştirip eşik üstünde bırakır. Keskinleştirme "
+    f"filtrelerinden hafif olanlar (Laplace c = 0,5; 4- veya 8-komşu çekirdek) sonucu değiştirmez; güçlü olanlar "
+    f"(highboost k = 3, Sobel) kenarlarla birlikte gürültüyü de güçlendirir ve hatayı büyük ölçüde artırır. "
+    f"Hücre sayımında keskinleştirme gereksizdir; çünkü sorun kenarların bulanıklığı değil, sönük hücrelerin "
+    f"arka plandan ayrılmasıdır."))
+story.append(P(
+    f"<b>Lect03 – piksel ilişkileri:</b> 4- ve 8-komşuluk arasında, ister bağlı bileşen etiketlemede ister "
+    f"watershed taşmasında olsun, nihai pipeline'da anlamlı fark yoktur (p ≥ 0,1). Çünkü kapama 9×9 ve alan "
+    f"≥ 300 filtresinden sonra nesneler kalın ve düzgün kenarlıdır, köşegen bağlantı nadirdir. Baseline'da ise "
+    f"4-komşuluk sayımı belirgin değiştirir ({n(AB('Baseline, CCL 4').MAE)} karşı 6,15; bu sefer daha iyi): "
+    f"morfoloji yapılmayan ince, parçalı maskelerde 8-komşuluk farklı parçaları köşegenden birleştirir. Distance "
+    f"transform'da Öklid, şehir-blok (D4) ve satranç tahtası (D8) uzaklıkları da benzer sonuç verir "
+    f"(MAE {n(L0.MAE)} / {n(AB('Uzaklık: şehir-blok').MAE)} / {n(AB('Uzaklık: satranç').MAE)}, anlamlı fark yok): "
+    f"min_distance = 20 piksel olduğu için işaretçi seçimi uzaklık ölçüsünden çok etkilenmez."))
+
+story.append(H2("4.3 Geometrik dönüşümlerle sağlamlık (Lect03)"))
+story.append(P(
+    "Mikroskop görüntüleri farklı açılarda, farklı büyütmelerle veya hafif kaymalarla çekilebilir. Bu nedenle "
+    "görülmemiş karelerin her ikincisine (81 kare) Lect03'teki geometrik dönüşümler uygulanmıştır: döndürme "
+    "(10°, 30°, 45°, 90°), ölçekleme (×0,5; ×0,75; ×1,25; ×1,5), öteleme (5,3 ve −10,1 piksel, s.47'deki örnek) "
+    "ve yatay kayma (shear 0,2). Ara değerleme olarak en yakın komşu, çift doğrusal ve çift kübik yöntemler "
+    "karşılaştırılmıştır. Referans sayı, TRA etiket görüntüsü aynı dönüşümle (etiketler bozulmasın diye en "
+    "yakın komşu ara değerlemeyle) dönüştürülüp yeniden sayılarak bulunmuştur; döndürmede köşelerden çıkan "
+    "hücreler referanstan da düşer. Pipeline parametreleri piksel cinsinden sabit tutulmuştur."))
+rows = [["Dönüşüm", "Ara değerleme", "Gerçek ort.", "MAE baseline", "MAE nihai", "Bias nihai", "F1 baseline", "F1 nihai"]]
+hl = []
+for r in geo.itertuples():
+    if r.tur == "none":
+        lvl = "Orijinal"
+    elif r.tur == "rotate":
+        lvl = f"Döndürme {r.seviye:.0f}°"
+    elif r.tur == "scale":
+        lvl = f"Ölçekleme ×{n(r.seviye, 2).rstrip('0').rstrip(',')}"
+    else:
+        lvl = r.Donusum
+    rows.append([lvl, r.Aradeger, n(r.Ref_ort, 1), n(r.MAE_Baseline), n(r.MAE_Nihai), n(r.Bias_Nihai),
+                 n(r.F1_Baseline, 3), n(r.F1_Nihai, 3)])
+    if r.MAE_Nihai > 5:
+        hl.append(len(rows) - 1)
+story.append(TBL(rows, [4.2, 2.3, 1.6, 1.7, 1.6, 1.6, 1.7, 1.6], hl_rows=hl))
+story.append(CAP("Tablo 10. Geometrik dönüşümler altında sonuçlar (81 kare). Renkli satırlar: nihai pipeline'ın MAE'si 5'i aşıyor."))
+story.append(IMG(ROOT / "figures_public" / "course_fig2_geometric.png", 14.5))
+story.append(CAP("Şekil 8. Geometrik dönüşümler altında MAE. 45'i aşan çubuklar kesilmiş ve değeri yazılmıştır."))
+r30n, r30l, r30c = GE("rotate", 30, "en yakın komşu"), GE("rotate", 30, "çift doğrusal"), GE("rotate", 30, "çift kübik")
+story.append(P(
+    f"Bu test, Bölüm 3.6'daki bulanıklık zayıflığının daha geniş bir sorunun parçası olduğunu ortaya çıkarmıştır. "
+    f"<b>Ara değerleme yapılmayan</b> dönüşümlerde (90° döndürme, en yakın komşu ile döndürme/öteleme) nihai "
+    f"pipeline sağlamdır; örneğin 30° döndürmede en yakın komşu ile MAE {n(r30n.MAE_Nihai)}'dir. Ama aynı döndürme "
+    f"<b>çift doğrusal</b> ara değerlemeyle yapılınca MAE {n(r30l.MAE_Nihai, 1)}'a, çift kübikle "
+    f"{n(r30c.MAE_Nihai, 1)}'a çıkar. Yarım piksellik bir öteleme bile (çift doğrusal) MAE'yi "
+    f"{n(GE('translate', 1, 'çift doğrusal').MAE_Nihai, 1)}'e çıkarır. Baseline ise bu dönüşümlerden pek etkilenmez. "
+    f"Ölçekleme ayrıca beklenen bir etki gösterir: büyütmede (×1,5) hücreler büyür, alan ≥ 300 ve min_distance = 20 "
+    f"gibi piksel cinsinden parametreler artık uymaz ve en yakın komşuyla bile MAE {n(GE('scale', 1.5, 'en yakın komşu').MAE_Nihai, 1)}'e çıkar. "
+    f"Küçültmede (×0,5) üç yöntem aynı sonucu verir, çünkü tam yarıya küçültmede OpenCV her ikinci pikseli seçer."))
+story.append(P(
+    "<b>Nedeni (Şekil 9):</b> Bu veri setinde gri seviyeler seyrektir (yalnızca 0, 2, 5, 7, … gibi değerler "
+    "vardır) ve piksellerin ≈ %59'u tam 0'dır. Histogram eşitlemenin dönüşüm fonksiyonu kümülatif dağılımdır "
+    "(Lect02 s.29): s<sub>k</sub> = (L−1)·Σ p<sub>r</sub>(r<sub>j</sub>). Çift doğrusal ara değerleme komşu "
+    "piksellerin ağırlıklı ortalamasını aldığı için (Lect03 s.26) arka planda 1, 3, 4 gibi yeni ara değerler "
+    "üretir ve 0'ların oranını %59'dan %39'a düşürür. Kümülatif dağılım değiştiği için HE, arka plandaki gri "
+    "seviye 1'i ≈ 130'a eşler (orijinalde arka plan 0'da kalıyordu). Gaussian ve Otsu da arka planın bir kısmını "
+    "hücre sanır ve sayım iki katına çıkar. Yani Lect02 s.39'daki \"Histogram eşitleme her zaman iyi midir? "
+    "Hayır\" uyarısı burada somut olarak görülür: HE, görüntünün histogram <i>şekline</i> çok duyarlıdır."))
+story.append(IMG(ROOT / "figures" / "course_fig3_interpolation_mechanism.png", 13.5))
+story.append(CAP("Şekil 9. Aynı kareye 5,3 / −10,1 piksellik öteleme. Üst: giriş histogramı; orta: HE sonrası histogram; "
+                 "alt: segmentasyon maskesi. En yakın komşu ara değerleme histogramı korur; çift doğrusal ara değerleme "
+                 "arka planda yeni gri seviyeler üretir ve HE bunları orta griye taşır."))
+fo = lambda a, t: n(FX(a, t).MAE)
+story.append(P(
+    f"<b>Bir düzeltme önerisi (kilitli değildir, gelecek çalışma):</b> Tablo 9'da HE ile istatistiksel olarak "
+    f"farkı olmayan log dönüşümü (Lect02 s.11), sabit bir formül olduğu için histogram şekline bağlı değildir. "
+    f"Aynı bozulmalar log dönüşümlü pipeline ile tekrarlandığında sonuçlar Tablo 11'deki gibidir. Bu seçenek "
+    f"test sonuçlarına bakıldıktan sonra bulunduğu için ödev kuralları gereği nihai yöntem yerine konmamıştır; "
+    f"ancak tartışmada bir iyileştirme önerisi olarak sunulabilir. (Ödevdeki doğrulamada log içeren Pipeline D "
+    f"MAE = 2,2 ile seçilmemişti; 169 karede de HE'den biraz kötüdür, ama çok daha sağlamdır.)"))
+rows = [["Yoğunluk adımı", "Orijinal", "Döndürme 30° (çift doğrusal)", "Öteleme (çift doğrusal)",
+         "Ölçek ×1,25 (çift doğrusal)", "Bulanıklık σ = 1"]]
+for a, lab_ in (("Kilitli (HE)", "Histogram eşitleme (kilitli)"), ("Log dönüşümü", "<b>Log dönüşümü</b>"),
+                ("HE, Gaussian sonrası", "Önce Gaussian, sonra HE")):
+    rows.append([lab_] + [fo(a, t) for t in ("orijinal", "döndürme 30", "öteleme", "ölçek 1.25", "bulanıklık σ=1")])
+story.append(TBL(rows, [4.2, 1.8, 2.9, 2.4, 2.8, 2.5], hl_rows=(2,)))
+story.append(CAP("Tablo 11. Yoğunluk adımına göre MAE (81 kare). Log dönüşümü bütün bozulmalarda MAE ≈ 1,3–2,0 aralığında kalır."))
+
+story.append(H1("5. Tartışma"))
 story += LI([
     f"<b>Sonuç tek teste bağlı mı?</b> Hayır. 169 görülmemiş karede, 7 çapraz doğrulama katmanında ve 2000 "
     f"yeniden örneklenmiş test kümesinin hepsinde nihai pipeline baseline'dan iyidir. Bu sonuç sağlamdır.",
@@ -486,10 +673,18 @@ story += LI([
     "Fluo-N2DL-HeLa) test, bu ortamdan indirme mümkün olmadığı için yapılamadı. (ii) Referans sayılar TRA "
     "işaretçilerinden gelir; görüntü kenarındaki kesik hücreler tartışmalı olabilir. (iii) SEG maskeleri az "
     "sayıda hücre için vardır, bu yüzden SEG değerleri yalnızca destekleyici bilgidir. (iv) Yöntem bulanıklığa "
-    "karşı kırılgandır (Bölüm 3.6).",
+    "ve ara değerleme yapan geometrik dönüşümlere karşı kırılgandır (Bölüm 3.6 ve 4.3); ayrıca alan ve "
+    "min_distance gibi parametreler piksel cinsinden olduğu için farklı büyütmede çekilmiş görüntülere doğrudan "
+    "aktarılamaz.",
+    "<b>Ders notları açısından en önemli ders:</b> Histogram eşitleme bu veri setinde en iyi yoğunluk "
+    "dönüşümüdür, ama \"her zaman iyi\" değildir (Lect02 s.39). Kümülatif dağılıma dayandığı için görüntünün "
+    "histogram şekli değişince (bulanıklık, ara değerleme) davranışı da kökten değişir. Sabit formüllü log "
+    "dönüşümü (Lect02 s.11) biraz daha yüksek hata verse de çok daha sağlamdır. Ayrıca filtre seçiminde "
+    "çekirdeğin türünden çok boyutu önemlidir (kutu 15×15 ≈ Gaussian 15×15), keskinleştirme (Lect04) ise "
+    "sayım için yararlı değildir.",
 ])
 
-story.append(H1("5. Teknik rapora eklenebilecek özet paragraf"))
+story.append(H1("6. Teknik rapora eklenebilecek özet paragraf"))
 story.append(BOX(Paragraph(
     f"\"Kilitli test 15 kare ve yalnızca 3 bağımsız bloktan oluştuğu için, sonucun güvenilirliği ek "
     f"deneylerle sınanmıştır. Kilitli nihai pipeline, parametreleri değiştirilmeden, geliştirme ve "
@@ -504,15 +699,21 @@ story.append(BOX(Paragraph(
     f"genellemesi bloklu 5-katlı ve sekans-dışarıda-bırak çapraz doğrulamayla sınanmış, test katmanlarında "
     f"MAE = {n(cvs.loc['Bloklu 5-kat', 'Test_MAE_cv_secilen_mean'])} ± {n(cvs.loc['Bloklu 5-kat', 'Test_MAE_cv_secilen_std'])} "
     f"elde edilmiştir. Yöntem parlaklık ve kontrast değişimlerinden etkilenmemiş, σ = 10 gürültüde MAE "
-    f"{n(nz10.MAE_Nihai)}'e yükselmiş, ancak hafif bulanıklıkta (σ = 1 px) histogram eşitlemenin arka plan "
-    f"gürültüsünü büyütmesi nedeniyle başarısız olmuştur.\"", sty["box"])))
+    f"{n(nz10.MAE_Nihai)}'e yükselmiş, ancak hafif bulanıklıkta (σ = 1 px) ve çift doğrusal ara değerlemeli "
+    f"döndürme/ötelemede başarısız olmuştur; bunun nedeni histogram eşitlemenin kümülatif dağılıma dayalı "
+    f"olması ve ara değerlemenin arka planda yeni gri seviyeler üretmesidir. Ders notlarındaki yöntemler tek "
+    f"tek değiştirilerek yapılan kontrollü deneylerde (169 kare) histogram eşitleme, büyük boyutlu "
+    f"yumuşatma (Gaussian/kutu 15×15) ve Otsu seçimleri doğrulanmış; 4/8-komşuluk ve Öklid/D4/D8 uzaklık "
+    f"ölçüleri arasında anlamlı fark bulunmamıştır.\"", sty["box"])))
 
-story.append(H1("6. Tekrarlanabilirlik"))
+story.append(H1("7. Tekrarlanabilirlik"))
 story.append(P(
     "Bütün sayılar kodla üretilmiştir ve aynı veriyle birebir tekrarlanır (yalnızca süreler makineye göre "
     "değişir). Proje kökünde: <font name='DV'>python run_all.py robust</font> (4 çekirdekte ≈ 12 dk), "
     "<font name='DV'>python run_all.py robust_figs</font>, <font name='DV'>python report/make_robust_report.py</font>. "
-    "Kod: <i>src/robust_eval.py</i>, <i>src/robust_figures.py</i>. Sonuç dosyaları <i>results/robust/</i> "
+    "Ders notlarıyla ilişkili deneyler: <font name='DV'>python run_all.py course course_figs</font> ve "
+    "<font name='DV'>python -m src.course_alt_check</font> (sonuçlar <i>results/course/</i>). "
+    "Kod: <i>src/robust_eval.py</i>, <i>src/robust_figures.py</i>, <i>src/course_eval.py</i>, <i>src/course_figures.py</i>. Sonuç dosyaları <i>results/robust/</i> "
     "klasöründedir: full_eval_per_frame.csv (184 kare × her iki yöntem), full_eval_summary.csv, "
     "paired_tests.csv, cross_validation.csv, cross_validation_summary.csv, grid_all_configs_mae.csv, "
     "robustness_summary.csv, resampled_test_sets_summary.csv. Bootstrap, gürültü ve yeniden örnekleme "

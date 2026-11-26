@@ -54,7 +54,9 @@ Jupyter: `main.ipynb` hücrelerini yukarıdan aşağıya çalıştırın. Komut 
 | 6 | `python run_all.py figures` | `figures_public/*.png`, `figures/*.png` |
 | 7 (ek) | `python run_all.py robust` | `results/robust/*.csv` (184 kare, CV, P/R/F1, sağlamlık, testler) |
 | 8 (ek) | `python run_all.py robust_figs` | `figures_public/robust_fig*.png`, `results/robust/resampled_*.csv` |
-| 9 (ek) | `python report/make_robust_report.py` | `report/Ek_Rapor_Saglam_Degerlendirme.pdf` (`pip install reportlab`) |
+| 9 (ek) | `python run_all.py course course_figs` | `results/course/*.csv`, `figures_public/course_fig*.png` (ders notları Lect02/03/04 ile ilişkili deneyler) |
+| 9b (ek) | `python -m src.course_alt_check` | `results/course/fix_check.csv` (log dönüşümü önerisi, kilitli değil) |
+| 10 (ek) | `python report/make_robust_report.py` | `report/Ek_Rapor_Saglam_Degerlendirme.pdf` (`pip install reportlab`) |
 
 `final_pipeline.json` ve `test_predictions_locked.csv` mevcutsa yeniden
 yazılmaz; test referansları bu iki dosya yokken okunamaz
@@ -87,6 +89,12 @@ Kilitli pipeline **değiştirilmeden** şu ek analizler yapılır (`src/robust_e
   5 kare tamponlu bloklu 5-katlı CV. Seçim yalnızca eğitim katmanında.
 * **Yeniden örnekleme:** ödev kurallarıyla 2000 farklı 15 karelik test kümesi.
 * **Sağlamlık:** Gauss gürültü, parlaklık, kontrast, bulanıklık.
+
+* **Ders notlarıyla ilişkili deneyler (`src/course_eval.py`):** Lect02 yoğunluk
+  dönüşümleri ve eşikleme, Lect04 yumuşatma/median/keskinleştirme, Lect03 4/8-komşuluk ve
+  Öklid/D4/D8 uzaklıkları kilitli pipeline'da tek tek değiştirilerek 169 karede sınanır;
+  Lect03 geometrik dönüşümleri (döndürme, ölçekleme, öteleme, kayma; en yakın komşu /
+  çift doğrusal / çift kübik ara değerleme) ile sağlamlık testi yapılır.
 
 Özet (169 görülmemiş kare): nihai MAE 1,65 [1,35–1,98], F1 0,92; baseline MAE 6,15, F1 0,62.
 

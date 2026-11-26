@@ -10,6 +10,8 @@
   python run_all.py robust     # 7) EK: 184 karede kapsamlı değerlendirme, çapraz doğrulama,
                                #    hücre düzeyi P/R/F1, sağlamlık, istatistiksel testler
   python run_all.py robust_figs # 8) EK: bu değerlendirmenin şekilleri
+  python run_all.py course     # 9) EK: ders notlarıyla (Lect02/03/04) ilişkili deneyler
+  python run_all.py course_figs # 10) EK: bu deneylerin şekilleri
 """
 import os
 import sys
@@ -43,6 +45,12 @@ def main(step):
     elif step == "robust_figs":
         from src import robust_figures
         robust_figures.main()
+    elif step == "course":
+        from src import course_eval
+        course_eval.main()
+    elif step == "course_figs":
+        from src import course_figures
+        course_figures.main()
     else:
         raise SystemExit(__doc__)
 

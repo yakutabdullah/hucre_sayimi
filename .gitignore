@@ -9,3 +9,4 @@ __pycache__/
 .DS_Store
 report/*.docx
 report/*.pdf
+results/robust/grid_cache.npz

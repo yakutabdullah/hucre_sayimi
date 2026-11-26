@@ -7,6 +7,9 @@
                                #    >>> burada AYRI bir git commit atın <<<
   python run_all.py evaluate   # 5) test referansları + metrikler + zamansal analiz
   python run_all.py figures    # 6) rapor şekilleri
+  python run_all.py robust     # 7) EK: 184 karede kapsamlı değerlendirme, çapraz doğrulama,
+                               #    hücre düzeyi P/R/F1, sağlamlık, istatistiksel testler
+  python run_all.py robust_figs # 8) EK: bu değerlendirmenin şekilleri
 """
 import os
 import sys
@@ -34,6 +37,12 @@ def main(step):
         if (figures.PROJECT_ROOT / "test_results.csv").exists():
             import json
             figures.fig6_examples(json.loads((figures.PROJECT_ROOT / "final_pipeline.json").read_text()))
+    elif step == "robust":
+        from src import robust_eval
+        robust_eval.main()
+    elif step == "robust_figs":
+        from src import robust_figures
+        robust_figures.main()
     else:
         raise SystemExit(__doc__)
 

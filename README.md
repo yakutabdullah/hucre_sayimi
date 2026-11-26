@@ -52,6 +52,9 @@ Jupyter: `main.ipynb` hücrelerini yukarıdan aşağıya çalıştırın. Komut 
 | 5 | `python run_all.py evaluate` | `test_results.csv`, `test_summary.csv`, `temporal_analysis.csv`, `validation_vs_test.csv`, `figures_public/fig5_temporal_counts.png` |
 | 5b | `python -m src.error_analysis` | `error_analysis.csv` |
 | 6 | `python run_all.py figures` | `figures_public/*.png`, `figures/*.png` |
+| 7 (ek) | `python run_all.py robust` | `results/robust/*.csv` (184 kare, CV, P/R/F1, sağlamlık, testler) |
+| 8 (ek) | `python run_all.py robust_figs` | `figures_public/robust_fig*.png`, `results/robust/resampled_*.csv` |
+| 9 (ek) | `python report/make_robust_report.py` | `report/Ek_Rapor_Saglam_Degerlendirme.pdf` (`pip install reportlab`) |
 
 `final_pipeline.json` ve `test_predictions_locked.csv` mevcutsa yeniden
 yazılmaz; test referansları bu iki dosya yokken okunamaz
@@ -68,6 +71,24 @@ nesne ayırma → minimum alan filtresi → bağlı bileşen sayımı.
   Histogram eşitleme → Gaussian 15×15 → Otsu → closing 9×9 → distance
   transform + watershed (yerel maksimum işaretçileri, min_distance = 20) →
   alan < 300 px nesnelerin silinmesi → sayım.
+
+## Ek değerlendirme: tek teste güvenmeyen sağlam deney
+
+Kilitli pipeline **değiştirilmeden** şu ek analizler yapılır (`src/robust_eval.py`,
+`src/robust_figures.py`):
+
+* **Çok görüntüde test:** 184 karenin tamamı; asıl ölçüm geliştirme/doğrulamada
+  hiç kullanılmamış 169 karede. MAE, std, medyan, RMSE, Bias, % hata ve
+  10 karelik blok bootstrap ile %95 güven aralığı.
+* **Hücre düzeyi:** TRA işaretçileriyle bire bir eşleme → Precision/Recall/F1;
+  SEG maskesi olan karelerde CTC SEG (Jaccard).
+* **Anlamlılık:** eşleştirilmiş t-testi ve Wilcoxon (kare ve blok düzeyinde), Cohen d_z.
+* **Çapraz doğrulama:** 1296 konfigürasyonluk ızgara; sekans-dışarıda-bırak ve
+  5 kare tamponlu bloklu 5-katlı CV. Seçim yalnızca eğitim katmanında.
+* **Yeniden örnekleme:** ödev kurallarıyla 2000 farklı 15 karelik test kümesi.
+* **Sağlamlık:** Gauss gürültü, parlaklık, kontrast, bulanıklık.
+
+Özet (169 görülmemiş kare): nihai MAE 1,65 [1,35–1,98], F1 0,92; baseline MAE 6,15, F1 0,62.
 
 ## Dosyalar
 

@@ -1,5 +1,7 @@
 # Klasik Görüntü İşleme ile Hücre Segmentasyonu, Sayımı ve Zamansal Analizi
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yakutabdullah/hucre_sayimi/blob/main/main_colab.ipynb)
+
 Görüntü İşleme dersi yüksek lisans ara sınav projesi. Fluo-N2DH-GOWT1 floresan
 mikroskopi sekanslarında hücreler **yalnızca klasik yöntemlerle** (yoğunluk
 dönüşümleri, uzamsal filtreler, eşikleme, morfoloji, distance transform +
@@ -35,7 +37,13 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Google Colab: `main.ipynb` içindeki ilk hücrenin yorumlarını kaldırın
+Google Colab: en kolay yol yukarıdaki **Open in Colab** butonudur.
+`main_colab.ipynb` tek başına çalışır: kütüphaneleri kurar, veri setini indirir,
+`src/` modüllerini oluşturur ve tüm adımları sırayla çalıştırır
+(Runtime → Run all). Doğrudan bağlantı:
+<https://colab.research.google.com/github/yakutabdullah/hucre_sayimi/blob/main/main_colab.ipynb>
+
+Alternatif: `main.ipynb` içindeki ilk hücrenin yorumlarını kaldırın
 (repo klonlama, `pip install`, veri indirme).
 
 ## Çalıştırma sırası
